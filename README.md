@@ -8,6 +8,13 @@ Generate content (Claude) -> Generate image (OpenAI) -> Save to Sheets
         -> Host image on Drive -> Publish to FB + IG -> Log result
 ```
 
+**Confirmed config:** AI images (OpenAI) · Facebook + Instagram · Google Sheet.
+
+## Documentation
+- **[SETUP.md](SETUP.md)** — step-by-step credential checklist (do this first).
+- **[docs/CONVERSATION_LOG.md](docs/CONVERSATION_LOG.md)** — decisions, rationale,
+  and the full setup walkthrough from the planning chat.
+
 ## Project layout
 
 ```
