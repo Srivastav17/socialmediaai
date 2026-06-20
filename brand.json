@@ -1,0 +1,12 @@
+{
+  "brand_name": "Your Brand",
+  "tone": "Premium, Authentic, Trustworthy",
+  "primary_color": "#C62828",
+  "logo": "assets/logo.png",
+  "audience": "Home cooks and food lovers who care about quality and purity",
+  "products": [
+    "Turmeric",
+    "Red Chilli",
+    "Coriander"
+  ]
+}
