@@ -1,71 +1,47 @@
-"""Entry point - runs the full daily pipeline once.
+"""Daily job — generate today's post as a DRAFT (never publishes).
 
-    Generate content -> Generate image -> Save to Sheets -> Publish -> Log result
+    Read calendar -> if today is a posting day -> generate caption + image
+    -> save as a Draft awaiting approval in the dashboard.
 
-Designed to be invoked once per day by a scheduler (cron / Windows Task
-Scheduler). Publishing failures are recorded as 'Failed' in the sheet but never
-crash the run.
+Publishing is a separate, human-approved step (the dashboard's Approve & Post
+button, or scripts/publish_approved.py). Run this once per day from a scheduler.
 """
 from __future__ import annotations
 
+import json
 from datetime import date
 
 from config import config
-from modules import image_generator, planner, publisher, sheets
+from modules import drafts, pipeline
 
 
 def run() -> None:
     log = config.configure_logging()
     today = date.today()
-    log.info("===== Run start: %s =====", today.isoformat())
+    log.info("===== Daily draft run: %s =====", today.isoformat())
+
+    if not config.CALENDAR_FILE.exists():
+        log.warning("No calendar yet. Run scripts/refresh_strategy.py first.")
+        return
+
+    calendar = json.loads(config.CALENDAR_FILE.read_text(encoding="utf-8"))
+    slot = next((s for s in calendar.get("slots", []) if s["date"] == today.isoformat()), None)
+    if not slot:
+        log.info("No post scheduled for today (%s). Nothing to do.", today.isoformat())
+        return
+
+    did = drafts.draft_id(slot["date"], slot["theme"])
+    existing = drafts.load(did)
+    if existing and existing.get("status") in ("approved", "posted"):
+        log.info("Draft %s already %s; skipping.", did, existing["status"])
+        return
 
     brand = config.load_brand()
-
-    # 1. Content (retries once internally).
-    content = planner.generate_content(brand, today)
-    caption = planner.format_caption(content)
-
-    # 2. Image (retries once internally).
-    image_path = config.image_path_for(today)
-    image_generator.generate_image(content["image_prompt"], image_path)
-
-    # 3. Host the image on Drive (needed for Instagram) + record a Draft row.
-    image_url = None
-    try:
-        image_url = sheets.upload_image_to_drive(image_path, image_path.name)
-    except Exception as e:  # noqa: BLE001
-        log.error("Drive upload failed (%s); Instagram will be skipped.", e)
-
-    row = sheets.append_row(
-        today, content["topic"], caption, image_url or str(image_path), status="Draft"
-    )
-
-    # 4. Publish to each platform independently; collect failures.
-    failures: list[str] = []
-
-    try:
-        publisher.publish_facebook(caption, image_path=image_path, image_url=image_url)
-    except Exception as e:  # noqa: BLE001
-        log.error("Facebook publish failed: %s", e)
-        failures.append("facebook")
-
-    if image_url:
-        try:
-            publisher.publish_instagram(caption, image_url)
-        except Exception as e:  # noqa: BLE001
-            log.error("Instagram publish failed: %s", e)
-            failures.append("instagram")
-    else:
-        failures.append("instagram (no public image url)")
-
-    # 5. Final status + log.
-    status = "Published" if not failures else "Failed"
-    try:
-        sheets.update_status(row, status)
-    except Exception as e:  # noqa: BLE001
-        log.error("Could not update sheet status: %s", e)
-
-    log.info("===== Run end: %s (failures: %s) =====", status, failures or "none")
+    fmt = slot.get("format", "image")
+    draft = pipeline.generate_in_format(brand, slot, fmt)
+    log.info("Draft '%s' ready for approval (theme=%s, audience=%s, format=%s).",
+             draft["id"], draft["theme"], draft["audience"], fmt)
+    log.info("===== Done. Review & approve it in the dashboard. =====")
 
 
 if __name__ == "__main__":

@@ -1,12 +1,105 @@
 {
-  "brand_name": "Your Brand",
-  "tone": "Premium, Authentic, Trustworthy",
-  "primary_color": "#C62828",
+  "brand_name": "InZOB",
+  "tagline": "The AI receptionist + doctor co-pilot for Indian clinics.",
+  "tone": "Confident not hype-y, evidence-led, trustworthy and clinical, human and specific, India-first",
+  "primary_color": "#0EA5A4",
   "logo": "assets/logo.png",
-  "audience": "Home cooks and food lovers who care about quality and purity",
+  "audience": "Indian doctors, hospital/clinic owners, and healthcare decision-makers",
+  "audiences": [
+    {"name": "Doctor", "angle": "Walk into every consult already briefed - every AI claim cited. Save ~10 minutes per consult."},
+    {"name": "Hospital / clinic owner", "angle": "Handle 3x more patients and replace five tools with one login - more revenue per doctor, lower cost-to-serve."},
+    {"name": "Healthcare decision-maker", "angle": "One AI-native platform with measurable ROI and clinical governance, deployed fast across your clinics."}
+  ],
   "products": [
-    "Turmeric",
-    "Red Chilli",
-    "Coriander"
+    "AI WhatsApp Receptionist (11 languages, 24x7 booking, payments, reminders)",
+    "AI Pre-Consultation Summary (guideline-cited, ICD-10 conditions, drug suggestions)",
+    "AI Lab Report & Prescription Parser (structured data + trends)",
+    "AI Trend Analysis & Risk Flagging (8-section page + patient PDF)",
+    "InZi AI Staff Assistant (30 tools, 11 languages, voice)"
+  ],
+  "content_pillars": [
+    {
+      "name": "Patient-facing AI - the front desk that never sleeps",
+      "points": [
+        "Books appointments at 2 AM, in Hindi, while you sleep",
+        "Patient writes in Telugu, InZOB replies in Telugu - 11 Indian languages, zero setup",
+        "'Book for my wife Pooja' creates her record automatically",
+        "Patient types 'chest pain' - the assigned doctor's phone buzzes within seconds",
+        "UPI screenshot verified for amount, txn ID, and reuse"
+      ]
+    },
+    {
+      "name": "Doctor-facing AI - the consult co-pilot",
+      "points": [
+        "Pre-consultation summary: history, suspected ICD-10 conditions, drug suggestions, all cited",
+        "Click any citation to read the source guideline",
+        "Confidence scoring flags which sections to double-check",
+        "Lab trend analysis: HbA1c climbing? LDL slipping? Flagged with a guideline check",
+        "No citation, no drug suggestion"
+      ]
+    },
+    {
+      "name": "Document AI - paperwork into structured data",
+      "points": [
+        "Drop a lab report: findings, abnormal values, diagnosis extracted and trended",
+        "Upload a prescription image/PDF: medicines, dosages, patient info structured automatically",
+        "Upload your clinic brochure: the agent answers patient questions about services and pricing"
+      ]
+    },
+    {
+      "name": "Staff-facing AI - the assistant for the team",
+      "points": [
+        "'Book Ridhima with Dr. Sharma tomorrow at 11' - done, in 11 languages, voice included",
+        "43 Kavyas in your database? The right one gets the right prescription, every time",
+        "6 smart follow-up templates fire automatically: payments, reminders, feedback",
+        "Mood / sentiment + hotness score tells the front desk who to call first"
+      ]
+    },
+    {
+      "name": "The trust story - safety as a feature",
+      "points": [
+        "Every AI claim grounded in NICE, WHO, ICMR, MedlinePlus (12,825 evidence chunks)",
+        "Hallucinated citations stripped before they reach the doctor",
+        "Patient data only touches vetted LLM providers (PHI allowlist)",
+        "LLM router with failover - patients never see an error",
+        "Guardrails: no medical advice from the receptionist, no fake bookings, no cross-org writes"
+      ]
+    }
+  ],
+  "hooks": [
+    "Meet the receptionist that books appointments at 2 AM, in Hindi, while you sleep.",
+    "Your patient writes in Telugu - InZOB replies in Telugu. Eleven Indian languages, zero setup.",
+    "Patient types 'chest pain' - within seconds, the assigned doctor's phone is buzzing.",
+    "Your doctor walks into every consult already briefed - history, ICD-10 conditions, drug suggestions, all cited.",
+    "Drop a lab report - InZOB extracts findings, abnormal values, and feeds them straight into the trend chart.",
+    "43 Kavyas in your database? InZOB makes sure the right one gets the right prescription, every time.",
+    "Every AI claim is grounded in NICE, WHO, ICMR and MedlinePlus - no citation, no suggestion.",
+    "Five tools, three vendors, zero AI - that's the old way. InZOB is the new one."
+  ],
+  "proof_points": [
+    "11 Indian languages with native script support",
+    "24x7 patient booking on WhatsApp + website, no app to download",
+    "12,825 chunks of medical evidence (NICE, WHO, ICMR, MedlinePlus) behind every AI output",
+    "Zero hallucinated citations - citation enforcement strips fabricated sources",
+    "Replaces five tools (booking bot + scribe + EMR + clinic management + clinical reference)",
+    "Front desk handles 3x more patients; doctors save ~10 minutes per consult"
+  ],
+  "guardrails": [
+    "No medical advice in posts. InZOB is a clinic tool, not a public symptom checker. Never tell readers what condition they have or what drug to take.",
+    "No invented features. Only post about the content pillars and products listed here.",
+    "No invented metrics. Use only the proof points listed here. Never fabricate patient counts, accuracy percentages, or pricing.",
+    "No fake compliance claims. Do not claim HIPAA or regulatory certification.",
+    "No real patient names or PHI. Illustrative names (Pooja, Kavya, Ridhima) are fine; never imply they are real patients.",
+    "Respect clinicians. Position AI as a co-pilot that assists doctors, never as a replacement for clinical judgment.",
+    "Never present a third-party tool, study model, or competitor as an InZOB feature. Cite external research as industry context only, then bridge to a real InZOB capability; the call to action always points to InZOB."
+  ],
+  "hashtag_bank": [
+    "HealthcareAI", "DigitalHealth", "HealthTech", "ClinicManagement", "AIinHealthcare",
+    "MedTech", "WhatsAppForBusiness", "IndianHealthcare", "DoctorTools", "EMR",
+    "ClinicSoftware", "PatientExperience", "HealthcareInnovation", "AIReceptionist",
+    "MedicalAI", "Telemedicine", "HealthcareAutomationIndia", "SmartClinic",
+    "PreConsultation", "ClinicalDecisionSupport", "RAG", "MultilingualAI",
+    "PrimaryCare", "HealthcareForIndia", "AIcopilot", "PracticeManagement",
+    "AppointmentBooking", "LabReports", "PrescriptionAI", "FutureOfHealthcare"
   ]
 }

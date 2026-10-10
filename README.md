@@ -1,31 +1,67 @@
-# AI Social Media Automation (MVP)
+# AI Social Media Automation
 
-Generates and publishes one branded social media post per day — caption + AI
-image — to Facebook and Instagram, and logs everything to Google Sheets.
+A research-driven content engine for branded social posts (caption + AI image) on
+Facebook and Instagram, with a **review-and-approve dashboard** — nothing goes live
+without your click. Built for InZOB.
 
 ```
-Generate content (Claude) -> Generate image (OpenAI) -> Save to Sheets
-        -> Host image on Drive -> Publish to FB + IG -> Log result
+Refresh strategy (every ~15 days)
+  web-search trends + crawl inzob.com -> 15-day calendar (4 themes, 3 posts/week)
+
+Daily
+  pick today's calendar slot -> generate caption + image -> save as DRAFT
+
+Dashboard (Strategy -> Calendar -> Post copy -> View -> Approve -> Post)
+  you review the image + caption -> Approve & Post -> FB + IG + log to Sheet
 ```
 
-**Confirmed config:** AI images (OpenAI) · Facebook + Instagram · Google Sheet.
+**Themes:** Information · Research · Quiz · Product Update (weekly).
+**Config:** OpenAI for text + images (+ live web search) · Facebook + Instagram ·
+Google Sheet (log) · Google Drive (image hosting via your OAuth).
 
 ## Documentation
 - **[SETUP.md](SETUP.md)** — step-by-step credential checklist (do this first).
+- **[docs/INZOB_BRAND.md](docs/INZOB_BRAND.md)** — InZOB brand & content source
+  (voice, audiences, content pillars, proof points, guardrails).
 - **[docs/CONVERSATION_LOG.md](docs/CONVERSATION_LOG.md)** — decisions, rationale,
   and the full setup walkthrough from the planning chat.
+
+## The content engine — how to run it
+
+```bash
+# 1. Plan: research the web + inzob.com, build the 15-day calendar (every ~15 days)
+.venv\Scripts\python.exe scripts\refresh_strategy.py
+
+# 2. Daily: turn today's calendar slot into a Draft (caption + image). No posting.
+.venv\Scripts\python.exe main.py
+
+# 3. Review & approve in the dashboard — this is where posts go live
+.venv\Scripts\streamlit run dashboard.py
+```
+
+In the dashboard: **📈 Strategy** (the plan + sources) → **📅 Calendar** (generate
+drafts, refresh strategy) → **✅ Review & Approve** (see image + caption, edit,
+**Approve & Post** to FB + IG). `scripts/publish_approved.py` is a CLI alternative
+to the Approve button for scheduled publishing.
 
 ## Project layout
 
 ```
 social-media-ai/
-  config/      config.py (settings/paths/logging), prompts.py (Claude prompt)
-  modules/     planner.py, image_generator.py, sheets.py, publisher.py
-  assets/      logo.png, products/      (brand assets — you add these)
-  output/      images/                  (generated PNGs)
-  logs/        run.log
-  brand.json   brand profile
-  main.py      run the daily pipeline once
+  config/      config.py (settings/paths), prompts.py (post + slot prompts)
+  modules/     research.py    (web-search trends + inzob.com crawl)
+               strategist.py  (build the themed 15-day calendar)
+               planner.py     (caption from a calendar slot)
+               image_generator.py, drafts.py (draft store), pipeline.py
+               sheets.py (Sheet + Drive), publisher.py (FB + IG)
+  strategy/    calendar.json, strategy.md     (generated plan; gitignored)
+  knowledge/   trends.json, inzob_site.json   (research snapshots; gitignored)
+  drafts/      <date>-<theme>.json            (pending posts; gitignored)
+  output/      images/                        (generated PNGs)
+  scripts/     refresh_strategy.py, publish_approved.py, doctor.py, preview.py
+  dashboard.py Streamlit review/approve UI
+  main.py      daily: generate today's draft (no posting)
+  brand.json   brand profile (voice, audiences, pillars, proof points, guardrails)
 ```
 
 ## Setup
@@ -38,8 +74,7 @@ social-media-ai/
    ```
 
 2. **Configure** — copy `.env.example` to `.env` and fill in the values:
-   - `CLAUDE_API_KEY` — from the Anthropic Console.
-   - `OPENAI_API_KEY` — from the OpenAI dashboard (used for images).
+   - `OPENAI_API_KEY` — from the OpenAI dashboard (powers both text and images).
    - `META_PAGE_ACCESS_TOKEN`, `FACEBOOK_PAGE_ID`, `INSTAGRAM_ACCOUNT_ID` — see Meta below.
    - `GOOGLE_SHEET_ID`, `GOOGLE_DRIVE_FOLDER_ID` — see Google below.
 

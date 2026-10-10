@@ -9,6 +9,8 @@ Publishes to a Facebook Page and an Instagram Business account.
 from __future__ import annotations
 
 import logging
+import time
+from pathlib import Path
 
 import requests
 
@@ -63,3 +65,94 @@ def publish_instagram(caption: str, image_url: str) -> str:
     media_id = publish.json()["id"]
     log.info("Published to Instagram: %s", media_id)
     return media_id
+
+
+def publish_instagram_reel(caption: str, video_url: str, timeout_s: int = 180) -> str:
+    """Publish a Reel to Instagram. Video needs processing, so we poll the
+    container's status until FINISHED before publishing. Returns the media id."""
+    create = requests.post(
+        f"{GRAPH}/{config.INSTAGRAM_ACCOUNT_ID}/media",
+        data={
+            "media_type": "REELS",
+            "video_url": video_url,
+            "caption": caption,
+            "share_to_feed": "true",
+            "access_token": config.META_PAGE_ACCESS_TOKEN,
+        },
+        timeout=60,
+    )
+    create.raise_for_status()
+    creation_id = create.json()["id"]
+
+    # Poll until the uploaded video finishes processing.
+    deadline = time.time() + timeout_s
+    while time.time() < deadline:
+        st = requests.get(
+            f"{GRAPH}/{creation_id}",
+            params={"fields": "status_code", "access_token": config.META_PAGE_ACCESS_TOKEN},
+            timeout=30,
+        ).json()
+        code = st.get("status_code")
+        if code == "FINISHED":
+            break
+        if code == "ERROR":
+            raise RuntimeError(f"Instagram reel processing failed: {st}")
+        time.sleep(5)
+    else:
+        raise RuntimeError("Instagram reel processing timed out.")
+
+    publish = requests.post(
+        f"{GRAPH}/{config.INSTAGRAM_ACCOUNT_ID}/media_publish",
+        data={"creation_id": creation_id, "access_token": config.META_PAGE_ACCESS_TOKEN},
+        timeout=60,
+    )
+    publish.raise_for_status()
+    media_id = publish.json()["id"]
+    log.info("Published Reel to Instagram: %s", media_id)
+    return media_id
+
+
+def publish_facebook_reel(caption: str, video_path: str | Path) -> str:
+    """Publish a Reel to the Facebook Page via the 3-phase video_reels flow."""
+    video_path = Path(video_path)
+    # Phase 1: start — get a video id + upload url.
+    start = requests.post(
+        f"{GRAPH}/{config.FACEBOOK_PAGE_ID}/video_reels",
+        data={"upload_phase": "start", "access_token": config.META_PAGE_ACCESS_TOKEN},
+        timeout=60,
+    )
+    start.raise_for_status()
+    sj = start.json()
+    video_id = sj["video_id"]
+    upload_url = sj.get("upload_url") or f"https://rupload.facebook.com/video-upload/{config.GRAPH_API_VERSION}/{video_id}"
+
+    # Phase 2: upload the binary.
+    size = video_path.stat().st_size
+    with open(video_path, "rb") as fh:
+        up = requests.post(
+            upload_url,
+            headers={
+                "Authorization": f"OAuth {config.META_PAGE_ACCESS_TOKEN}",
+                "offset": "0",
+                "file_size": str(size),
+            },
+            data=fh.read(),
+            timeout=300,
+        )
+    up.raise_for_status()
+
+    # Phase 3: finish + publish.
+    finish = requests.post(
+        f"{GRAPH}/{config.FACEBOOK_PAGE_ID}/video_reels",
+        data={
+            "upload_phase": "finish",
+            "video_id": video_id,
+            "video_state": "PUBLISHED",
+            "description": caption,
+            "access_token": config.META_PAGE_ACCESS_TOKEN,
+        },
+        timeout=60,
+    )
+    finish.raise_for_status()
+    log.info("Published Reel to Facebook: %s", video_id)
+    return video_id

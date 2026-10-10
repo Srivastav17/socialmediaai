@@ -3,6 +3,11 @@
 A record of the chat that produced this project — decisions, rationale, and all
 the setup guidance — so nothing is lost between sessions. Written 2026-06-20.
 
+> **Update 2026-06-20:** Text generation switched from Claude to **OpenAI** —
+> OpenAI now powers *both* text and images, so `CLAUDE_API_KEY` is no longer
+> needed. The mentions of Claude below are kept for historical context; the
+> active setup is **7 values** in `.env` (no Claude key). See `SETUP.md`.
+
 ---
 
 ## What we're building

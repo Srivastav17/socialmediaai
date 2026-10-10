@@ -1,20 +1,13 @@
 # Setup checklist
 
 Fill these in, then run `python scripts/doctor.py` to verify before going live.
-Your chosen config: **AI images (OpenAI)** + **Facebook & Instagram** + **Google Sheet**.
+Your chosen config: **OpenAI for text + images** + **Facebook & Instagram** + **Google Sheet**.
 
-You need **8 values** in `.env` plus **1 file** (`service_account.json`).
+You need **7 values** in `.env` plus **1 file** (`service_account.json`).
 
 ---
 
-## A. Claude API key  → `CLAUDE_API_KEY`
-- Go to **console.anthropic.com** (NOT claude.ai — that's the chat subscription, a
-  different product with no API key).
-- Sign in → **Settings → API Keys → Create Key**.
-- Add a small amount of billing credit (the API is pay-as-you-go).
-- Copy the key (shown once).
-
-## B. OpenAI API key  → `OPENAI_API_KEY`  (for the daily image)
+## A. OpenAI API key  → `OPENAI_API_KEY`  (powers both text and the daily image)
 - Go to **platform.openai.com → API keys → Create new secret key**.
 - Add billing/credit. Copy the key (shown once).
 
@@ -39,6 +32,28 @@ Sheet and Drive folder **with the robot's email** — not with a person.
    - Create a Drive folder.
    - ID is in the URL: `drive.google.com/drive/folders/`**`THIS_PART`**
    - **Share the folder with the same `client_email`** as **Editor**.
+
+## C2. Drive uploads (OAuth)  → `client_secret.json` + `token.json`
+Service accounts have **no Drive storage quota**, so they can't *own* an uploaded
+image (you'll get `storageQuotaExceeded`). The image is therefore uploaded as
+**you** (your own Drive). One-time setup:
+
+1. **console.cloud.google.com → APIs & Services → OAuth consent screen**:
+   - User type **External** → fill the required app name/email.
+   - Add the **`.../auth/drive.file`** scope.
+   - Add yourself as a user, then **Publish app** (set status to **Production**).
+     This matters: in "Testing" status Google expires the refresh token after
+     **7 days**, which would break the daily run weekly.
+2. **APIs & Services → Credentials → Create credentials → OAuth client ID**:
+   - Application type **Desktop app** → Create → **Download JSON**.
+   - Save it as **`client_secret.json`** in the project folder.
+3. Run the one-time consent (opens a browser):
+   ```
+   .venv\Scripts\python.exe scripts\google_oauth_setup.py
+   ```
+   Approve access (bypass the "unverified app" warning — it's your own app). This
+   writes **`token.json`**, which the daily run refreshes automatically. Both
+   `client_secret.json` and `token.json` are gitignored.
 
 ## D. Meta (Facebook + Instagram)  → 3 values
 This is a **brand-new Meta app**. It does **NOT** touch your existing inzob WhatsApp
@@ -65,7 +80,7 @@ linked Facebook Page).
 ---
 
 ## Finish
-1. Copy `.env.example` to `.env` and paste in all 8 values.
+1. Copy `.env.example` to `.env` and paste in all 7 values.
 2. Put `service_account.json` in the project folder.
 3. Edit `brand.json` (name, tone, products).
 4. Verify (no posts made):
@@ -81,4 +96,4 @@ linked Facebook Page).
 ## Tokens that expire
 - A "long-lived" Meta Page token lasts ~60 days. You'll need to refresh it
   periodically (a future enhancement can automate this).
-- Claude / OpenAI / Google keys do not expire on a schedule.
+- OpenAI / Google keys do not expire on a schedule.

@@ -24,7 +24,6 @@ WARN = "[WARN]"
 
 def check_env() -> list[str]:
     required = {
-        "CLAUDE_API_KEY": config.CLAUDE_API_KEY,
         "OPENAI_API_KEY": config.OPENAI_API_KEY,
         "META_PAGE_ACCESS_TOKEN": config.META_PAGE_ACCESS_TOKEN,
         "FACEBOOK_PAGE_ID": config.FACEBOOK_PAGE_ID,
@@ -62,6 +61,36 @@ def check_service_account() -> None:
         print(f"{FAIL} Google Sheets/Drive access: {e}")
 
 
+def check_drive() -> None:
+    """Verify the user OAuth Drive upload works (upload a tiny file, then delete)."""
+    import base64
+    import io
+
+    if not Path(config.GOOGLE_OAUTH_TOKEN_FILE).exists():
+        print(f"{WARN} Drive OAuth not set up yet — run scripts/google_oauth_setup.py "
+              f"(Instagram needs this to host images)")
+        return
+    try:
+        from googleapiclient.discovery import build
+        from googleapiclient.http import MediaIoBaseUpload
+        from modules import sheets
+
+        png = base64.b64decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk"
+            "+M8AAAMBAQDJ/pLvAAAAAElFTkSuQmCC"
+        )
+        svc = build("drive", "v3", credentials=sheets._user_credentials())
+        meta = {"name": "_doctor_drive_test.png"}
+        if config.GOOGLE_DRIVE_FOLDER_ID:
+            meta["parents"] = [config.GOOGLE_DRIVE_FOLDER_ID]
+        media = MediaIoBaseUpload(io.BytesIO(png), mimetype="image/png")
+        created = svc.files().create(body=meta, media_body=media, fields="id").execute()
+        svc.files().delete(fileId=created["id"]).execute()
+        print(f"{OK} Drive upload works (OAuth) — image hosting ready")
+    except Exception as e:  # noqa: BLE001
+        print(f"{FAIL} Drive upload (OAuth): {e}")
+
+
 def check_meta() -> None:
     if not config.META_PAGE_ACCESS_TOKEN:
         print(f"{WARN} Skipping Meta check (no token)")
@@ -87,6 +116,7 @@ def main() -> int:
     missing = check_env()
     check_brand()
     check_service_account()
+    check_drive()
     check_meta()
     print("\nDone. Resolve any [FAIL] lines above before running main.py.")
     return 1 if missing else 0
