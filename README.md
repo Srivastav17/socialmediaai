@@ -1,4 +1,21 @@
-# AI Social Media Automation
+# AI Social Media Engine
+
+> **Research-driven content engine with a human approval gate, built for a healthtech startup (InZob).**
+
+## The problem
+
+A small team can't post consistently, and AI tools that post on their own produce generic content and brand risk.
+
+## The product call
+
+AI does the research, planning and drafting; **a person approves every post**. The engine researches trends and the company's own site, builds a themed 15-day calendar, drafts caption and image daily, and nothing goes live until it is approved in a dashboard.
+
+Built solo: content strategy, prompts, pipeline, dashboard and publishing integrations.
+
+---
+
+## Technical README
+
 
 A research-driven content engine for branded social posts (caption + AI image) on
 Facebook and Instagram, with a **review-and-approve dashboard** — nothing goes live
